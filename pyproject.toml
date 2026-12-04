@@ -92,10 +92,10 @@ local_scheme = "dirty-tag"
 [tool.cibuildwheel]
 # Limit the build to Python 3.12 and 3.13
 build = "cp3{12,13}-*"
-# Use manylinux2014 for Linux wheels
-manylinux-x86_64-image = "manylinux2014"
-# Skip PyPy and all Windows/macOS builds
-skip = "pp*,*win*,*macos*"
+# Use manylinux_2_28 for Linux wheels (manylinux2014's GCC 10.2.1 cannot build NumPy 2.5+)
+manylinux-x86_64-image = "manylinux_2_28"
+# Skip PyPy, Windows, 32-bit x86, and musllinux builds (retain Linux x86_64 and macOS arm64)
+skip = ["pp*", "*win*", "*i686*", "*musllinux*"]
 
 [tool.pytest.ini_options]
 markers = [
