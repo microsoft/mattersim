@@ -50,6 +50,7 @@ Optional workflows use extras so the core calculator installation stays small:
 pip install "mattersim[phonon]"             # phonopy-based phonon workflows
 pip install "mattersim[bte]"                # phono3py-based thermal transport
 pip install "mattersim[materials-project]"  # Materials Project structure lookup
+pip install "mattersim[torchsim]"           # TorchSim GPU-accelerated simulations
 ```
 
 In case you want to install the package with the latest version, you can run the following command:

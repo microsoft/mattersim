@@ -39,7 +39,6 @@ dependencies = [
     "torch_geometric>=2.5.3",
     "torch_runstats>=0.2.0",
     "torchmetrics>=0.10.0",
-    "torch-sim-atomistic>=0.6.0",
     "wandb",
     "typer",
 ]
@@ -56,6 +55,7 @@ dev = [
     "pytest-cov",
     "pytest-testmon",
     "seekpath",
+    "torch-sim-atomistic>=0.6.0",
 ]
 
 docs = [
@@ -72,6 +72,7 @@ docs = [
 materials-project = ["mp-api"]
 phonon = ["phonopy", "seekpath"]
 bte = ["phono3py"]
+torchsim = ["torch-sim-atomistic>=0.6.0"]
 
 
 [project.urls]
