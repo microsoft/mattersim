@@ -11,6 +11,14 @@ Example usage::
     result = wrapper(state)
 """
 
+try:
+    import torch_sim as _torch_sim  # noqa: F401
+except ModuleNotFoundError as exc:
+    raise ImportError(
+        "TorchSim integration requires the optional 'torchsim' dependency. "
+        'Install it with: pip install "mattersim[torchsim]"'
+    ) from exc
+
 from mattersim.torchsim.model_loading import get_torchsim_wrapper
 from mattersim.torchsim.torchsim_wrapper import TorchSimWrapper
 

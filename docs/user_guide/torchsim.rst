@@ -7,6 +7,13 @@ molecular simulation engine built on PyTorch. MatterSim provides a
 ``ModelInterface``, so you can use TorchSim's optimizers and integrators
 directly with MatterSim models.
 
+Install MatterSim with the optional ``torchsim`` extra before using this
+integration:
+
+.. code-block:: bash
+
+    pip install "mattersim[torchsim]"
+
 
 Creating a TorchSim wrapper
 ---------------------------
