@@ -27,41 +27,35 @@ classifiers = [
 ]
 dependencies = [
     "ase>=3.23.0",
-    "azure-identity",
-    "azure-storage-blob",
     "scikit-learn",
     "deprecated",
     "e3nn>=0.5.0",
-    "atomate2",
     "loguru",
-    "mp-api",
     "numpy>=2.0.0",
     "opt_einsum_fx",
-    "pydantic>=2.9.2",
     "pymatgen",
-    "seekpath",
-    "phonopy",
-    "phono3py",
     "torch-ema>=0.3",
     "torch>=2.2.0",
     "torch_geometric>=2.5.3",
     "torch_runstats>=0.2.0",
-    "torchaudio>=2.2.0",
     "torchmetrics>=0.10.0",
-    "torchvision>=0.17.0",
     "torch-sim-atomistic>=0.6.0",
     "wandb",
-    "typer"
+    "typer",
 ]
 
 [project.optional-dependencies]
 dev = [
     "ipykernel",
     "ipython",
+    "mp-api",
     "pre-commit",
+    "phono3py",
+    "phonopy",
     "pytest",
     "pytest-cov",
     "pytest-testmon",
+    "seekpath",
 ]
 
 docs = [
@@ -74,6 +68,10 @@ docs = [
     "sphinx-copybutton",
     "sphinx-design",
 ]
+
+materials-project = ["mp-api"]
+phonon = ["phonopy", "seekpath"]
+bte = ["phono3py"]
 
 
 [project.urls]
@@ -94,10 +92,10 @@ local_scheme = "dirty-tag"
 [tool.cibuildwheel]
 # Limit the build to Python 3.12 and 3.13
 build = "cp3{12,13}-*"
-# Use manylinux2014 for Linux wheels
-manylinux-x86_64-image = "manylinux2014"
-# Skip PyPy and all Windows/macOS builds
-skip = "pp*,*win*,*macos*"
+# Use manylinux_2_28 for Linux wheels (manylinux2014's GCC 10.2.1 cannot build NumPy 2.5+)
+manylinux-x86_64-image = "manylinux_2_28"
+# Skip PyPy, Windows, 32-bit x86, and musllinux builds (retain Linux x86_64 and macOS arm64)
+skip = ["pp*", "*win*", "*i686*", "*musllinux*"]
 
 [tool.pytest.ini_options]
 markers = [
