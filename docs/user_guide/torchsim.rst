@@ -7,6 +7,8 @@ molecular simulation engine built on PyTorch. MatterSim provides a
 ``ModelInterface``, so you can use TorchSim's optimizers and integrators
 directly with MatterSim models.
 
+The examples below use the TorchSim 0.8 API.
+
 
 Creating a TorchSim wrapper
 ---------------------------
@@ -145,14 +147,14 @@ Available integrators include:
 - **NVT Langevin**: ``ts.Integrator.nvt_langevin`` — Langevin thermostat
 - **NVT Nosé–Hoover**: ``ts.Integrator.nvt_nose_hoover`` — Nosé–Hoover thermostat
 - **NPT Langevin**: ``ts.Integrator.npt_langevin_isotropic`` — Langevin barostat (isotropic)
-- **NPT Nosé–Hoover**: ``ts.Integrator.npt_nose_hoover_isotropic`` — Nosé–Hoover barostat (isotropic)
+- **NPT Nosé–Hoover**: ``ts.Integrator.npt_nose_hoover`` — Nosé–Hoover barostat (isotropic by default)
 
 
 Saving trajectories
 -------------------
 
 TorchSim can save trajectory frames to HDF5 files during the simulation
-using a ``TrajectoryReporter``.
+using a recording plan from ``torch_sim.recording``.
 
 .. code-block:: python
     :linenos:
@@ -160,6 +162,7 @@ using a ``TrajectoryReporter``.
     import torch
     import torch_sim as ts
     from ase.build import bulk
+    from torch_sim.recording import every, frames, quantities as qty, to_file
     from mattersim.torchsim import get_torchsim_wrapper
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -168,11 +171,10 @@ using a ``TrajectoryReporter``.
     si = bulk("Si", "diamond", a=5.43)
     state = ts.initialize_state([si], device=device)
 
-    # Configure a trajectory reporter to save every 100 steps
-    reporter = ts.TrajectoryReporter(
-        filenames=["md_trajectory.h5md"],
-        state_frequency=100,
-        state_kwargs=dict(save_velocities=True, save_forces=True),
+    trajectory = to_file(
+        "md_trajectory.h5md",
+        frames(every=100, velocities=True),
+        every(100, qty.model.forces),
     )
 
     final_state = ts.integrate(
@@ -182,7 +184,7 @@ using a ``TrajectoryReporter``.
         n_steps=1000,
         temperature=300.0,
         timestep=1e-3,
-        trajectory_reporter=reporter,
+        trajectory=trajectory,
         pbar=True,
     )
 
