@@ -24,6 +24,10 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
     "ase>=3.23.0",
@@ -90,8 +94,7 @@ version_scheme = "guess-next-dev"
 local_scheme = "dirty-tag"
 
 [tool.cibuildwheel]
-# Limit the build to Python 3.12 and 3.13
-build = "cp3{12,13}-*"
+build = "cp3{12,13,14,15}-*"
 # Use manylinux_2_28 for Linux wheels (manylinux2014's GCC 10.2.1 cannot build NumPy 2.5+)
 manylinux-x86_64-image = "manylinux_2_28"
 # Skip PyPy, Windows, 32-bit x86, and musllinux builds (retain Linux x86_64 and macOS arm64)
