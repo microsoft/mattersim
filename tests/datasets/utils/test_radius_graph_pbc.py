@@ -139,7 +139,7 @@ def test_self_image_edges_are_preserved():
 
 
 @pytest.mark.parametrize("periodic", [False, True])
-@pytest.mark.parametrize("delta, shift", [(-2**-14, 52), (2**-14, 41)])
+@pytest.mark.parametrize("delta, shift", [(-(2**-14), 52), (2**-14, 41)])
 def test_cutoff_neighbors_are_invariant_under_exact_translation(periodic, delta, shift):
     filler = [[2 + 8 * (i % 5), 10 + 8 * (i // 5), 8] for i in range(24)]
     pos = torch.tensor([[2, 2, 2], [7 + delta, 2, 2], *filler], dtype=torch.float32)
