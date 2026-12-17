@@ -12,7 +12,9 @@ Main API:
 import dataclasses
 import sys
 
+import numpy as np
 import torch
+from scipy.spatial import cKDTree
 
 
 @dataclasses.dataclass
@@ -151,8 +153,30 @@ def _get_radius_graph_pbc_cdist(
     def dist_thresh(
         A: torch.Tensor, B: torch.Tensor, cutoff: float, _return_dist: bool = False
     ):
-        D = torch.cdist(A, B)
-        idx = torch.nonzero(D <= cutoff + 5e-6, as_tuple=False)
+        threshold = cutoff + 5e-6
+        if A.device.type == "cpu" and A.dtype == torch.float32:
+            pair_count = len(A) * len(B)
+            if pair_count >= 16384:
+                receivers = cKDTree(A.numpy())
+                senders = cKDTree(B.numpy())
+                # Avoid materializing a COO matrix for dense neighborhoods.
+                if 8 * receivers.count_neighbors(senders, threshold) < pair_count:
+                    pairs = receivers.sparse_distance_matrix(
+                        senders, threshold, output_type="coo_matrix"
+                    )
+                    order = np.lexsort((pairs.col, pairs.row))
+                    idx = torch.from_numpy(
+                        np.column_stack((pairs.row[order], pairs.col[order])).astype(
+                            np.int64
+                        )
+                    )
+                    if _return_dist:
+                        return idx, torch.from_numpy(pairs.data[order]).to(A.dtype)
+                    return idx
+            D = torch.cdist(A, B, compute_mode="donot_use_mm_for_euclid_dist")
+        else:
+            D = torch.cdist(A, B)
+        idx = torch.nonzero(D <= threshold, as_tuple=False)
         if not _return_dist:
             return idx
         else:
@@ -355,10 +379,11 @@ def radius_graph_pbc_efficient(
     max_num_neighbors_threshold: int = -1,
     max_cell_images_per_dim: int = sys.maxsize,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Compute the radius graph with PBC (memory-efficient cdist-based).
+    """Compute the radius graph with PBC.
 
-    Uses O(n²) memory per block instead of O(n² × num_cells), significantly
-    more memory-efficient for large systems.
+    CPU float32 blocks use direct Euclidean distances or a sparse spatial
+    search to avoid cancellation near the cutoff. Other inputs use the
+    existing blockwise cdist search.
 
     Args:
         pos: Atomic positions [n, 3]

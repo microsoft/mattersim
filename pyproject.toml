@@ -27,6 +27,7 @@ classifiers = [
 ]
 dependencies = [
     "ase>=3.23.0",
+    "scipy",
     "scikit-learn",
     "deprecated",
     "e3nn>=0.5.0",

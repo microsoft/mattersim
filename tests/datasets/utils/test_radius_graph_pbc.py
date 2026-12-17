@@ -22,6 +22,7 @@ pin the correct, offset-based behaviour.
 
 import itertools
 
+import pytest
 import torch
 
 from mattersim.datasets.utils.radius_graph_pbc import radius_graph_pbc_efficient
@@ -135,3 +136,27 @@ def test_self_image_edges_are_preserved():
 
     # The physical neighbour shells must survive (bcc: 8 + 6 + ... within 5 A).
     assert edge_index.shape[1] >= 14
+
+
+@pytest.mark.parametrize("periodic", [False, True])
+@pytest.mark.parametrize("delta, shift", [(-2**-14, 52), (2**-14, 41)])
+def test_cutoff_neighbors_are_invariant_under_exact_translation(periodic, delta, shift):
+    filler = [[2 + 8 * (i % 5), 10 + 8 * (i // 5), 8] for i in range(24)]
+    pos = torch.tensor([[2, 2, 2], [7 + delta, 2, 2], *filler], dtype=torch.float32)
+    translated = pos + shift
+    assert torch.equal(translated.double() - shift, pos.double())
+
+    def graph(points):
+        index, offsets, *_ = radius_graph_pbc_efficient(
+            pos=points,
+            pbc=torch.full((1, 3), periodic),
+            natoms=torch.tensor([len(points)]),
+            cell=128 * torch.eye(3).unsqueeze(0),
+            radius=5.0,
+        )
+        return set(zip(map(tuple, index.T.tolist()), map(tuple, offsets.tolist())))
+
+    actual = graph(translated)
+    assert actual == graph(pos)
+    for pair in ((0, 1), (1, 0)):
+        assert ((pair, (0, 0, 0)) in actual) == (delta < 0)
