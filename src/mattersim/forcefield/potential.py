@@ -792,7 +792,6 @@ class Potential(nn.Module):
             original_atom_pos = input["atom_pos"]
             original_pos_requires_grad = original_atom_pos.requires_grad
             strain = torch.zeros_like(input["cell"])
-            volume = torch.linalg.det(input["cell"])
             try:
                 if include_forces is True:
                     input["atom_pos"].requires_grad_(True)
@@ -808,7 +807,7 @@ class Potential(nn.Module):
                         input["atom_pos"],
                         (torch.eye(3, device=self.device)[None, ...] + strain_augment),
                     )
-                    volume = torch.linalg.det(input["cell"])
+                    volume = torch.linalg.det(input["cell"]).abs()
 
                 energies = self.model.forward(input, dataset_idx)
                 output["energies"] = output["total_energy"] = energies

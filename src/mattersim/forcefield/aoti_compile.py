@@ -51,7 +51,7 @@ from mattersim.forcefield.potential import batch_to_dict
 logger = logging.getLogger(__name__)
 
 _AOT_METADATA_KEY = "aot_inductor.metadata"
-_AOTI_CACHE_ABI = 2
+_AOTI_CACHE_ABI = 3
 
 
 # ---------------------------------------------------------------------------
@@ -194,7 +194,7 @@ class M3GNetForAOTI(nn.Module):
                 atom_pos,
                 (torch.eye(3, device=cell.device)[None, ...] + strain_augment),
             )
-            volume = torch.linalg.det(cell)
+            volume = torch.linalg.det(cell).abs()
 
         input_dict = {
             "atom_pos": atom_pos,
