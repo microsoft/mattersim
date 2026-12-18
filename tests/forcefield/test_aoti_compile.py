@@ -252,7 +252,9 @@ class TestAOTIMatchesEager:
         np.testing.assert_allclose(f_aoti[0], f_ref[0], atol=1e-3)
         np.testing.assert_allclose(s_aoti[0], s_ref[0], atol=1e-2)
 
-    @pytest.mark.parametrize("cell_layout", ["contiguous", "transposed_view"])
+    @pytest.mark.parametrize(
+        "cell_layout", ["contiguous", "transposed_view", "left_handed"]
+    )
     def test_non_contiguous_cell_matches_eager(
         self,
         mattersim_potential_aoti,
@@ -276,6 +278,8 @@ class TestAOTIMatchesEager:
         cell[2, 0] += 0.4
         cell[2, 1] += 0.6
         atoms.set_cell(cell, scale_atoms=True)
+        if cell_layout == "left_handed":
+            atoms.set_cell(cell[[1, 0, 2]], scale_atoms=False)
 
         results = {}
         for name, potential in (

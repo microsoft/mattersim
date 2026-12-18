@@ -76,13 +76,17 @@ class TestCalculatorDirectGraphResults:
 
         np.testing.assert_allclose(forces_direct, ref_forces, atol=1e-4)
 
-    def test_stress_matches_legacy(self, si_diamond, mattersim_calc_best_device):
+    @pytest.mark.parametrize("left_handed", [False, True])
+    def test_stress_matches_legacy(
+        self, si_diamond, mattersim_calc_best_device, left_handed
+    ):
         """Stress from direct_graph path must match the legacy path."""
         si_diamond.calc = mattersim_calc_best_device
         ref_stress = si_diamond.get_stress()
 
-        from ase.build import bulk
-        atoms = bulk("Si", "diamond", a=5.43)
+        atoms = si_diamond.copy()
+        if left_handed:
+            atoms.set_cell(atoms.cell[[1, 0, 2]], scale_atoms=False)
         calc_direct = MatterSimCalculator(
             direct_graph=True, device=mattersim_calc_best_device.device
         )
